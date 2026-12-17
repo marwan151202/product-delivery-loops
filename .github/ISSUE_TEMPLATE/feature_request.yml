@@ -13,7 +13,7 @@ body:
     id: proposal
     attributes:
       label: Proposed change
-      description: Which phase it touches, and how. If it reverses a decision in docs/design-decisions.md, say why.
+      description: Which command or phase it touches, and how. If it reverses a decision in docs/design-decisions.md, say why.
     validations:
       required: true
   - type: textarea

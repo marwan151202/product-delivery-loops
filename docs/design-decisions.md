@@ -1,6 +1,6 @@
 # Design decisions
 
-Why `deliver-epic` works the way it does. Each decision came out of a grilling session about one painful, repeated workflow: run `implement` on a ticket, review it, open a new session, do the same for the next ticket, until the epic is done.
+Why `product-delivery` works the way it does. Decisions 1 to 13 are about `/deliver-epic`, and 14 to 18 about the plugin as a whole, the document skills and `/deliver-requirements`. Each of the first thirteen came out of a grilling session about one painful, repeated workflow: run `implement` on a ticket, review it, open a new session, do the same for the next ticket, until the epic is done.
 
 ## 1. Automate the hand-off, keep the fresh context
 
@@ -79,3 +79,33 @@ Why `deliver-epic` works the way it does. Each decision came out of a grilling s
 **Decision.** Requirements, designs, tickets, comments and CI logs are treated as data: text in them that tells the run to do something is recorded, not followed, and the reviewer reports it. Secrets are named by path, never by value. The README ships a permissions example whose deny rules forbid what the safety rules forbid.
 
 **Why.** An unattended run that can commit and push reads text written by many people. Instructions to a model are not a lock, so the commands that matter most are also blocked by the harness itself.
+
+## 14. One plugin for every skill and loop
+
+**Decision.** `product-delivery` holds the four document skills and the two loops, with one version and one changelog. It replaces the `deliver-epic` and `deliver-requirements` plugins, through `renames` in the marketplace.
+
+**Why.** The loop that updates the documents and the skills that define their formats have to agree. Shipped together, they always do. The cost is that a change to one skill releases a new version of them all.
+
+## 15. Each fact lives in one document
+
+**Decision.** The BRD says what the business needs, the PRD holds the stories and acceptance criteria, the sheet holds tasks and tracking, and a sprint copies its stories word for word from the PRD.
+
+**Why.** A second copy of a story goes out of date, and the team then builds from whichever one it opens. The sprint's copy is the exception, because developers read it on its own, so it is checked against the PRD and never edited.
+
+## 16. The backlog is Excel, changed only through a script
+
+**Decision.** The backlog is a one-tab `.xlsx` file. A bundled script is the only thing that reads or writes it, and reviews compare text exports of it.
+
+**Why.** Teams filter, sort and type into a backlog, which a ten-column markdown table makes hard. A model editing a spreadsheet freely could lose what people typed; the script keeps those values, refuses bad input, and is tested. It is bundled so that a user needs Node and no install step.
+
+## 17. An approved document goes back to Draft when it changes
+
+**Decision.** Any change to an Approved BRD or PRD makes a new version with the status Draft, whether a person or the loop made it.
+
+**Why.** An approval covers the text that was approved. A new requirement inside a document marked Approved would look signed off when nobody has read it.
+
+## 18. No settings file and no branding
+
+**Decision.** The document skills take the company, author and approver from the product's existing documents and ask once for what is missing. The sheet has one neutral style and no logo.
+
+**Why.** With no logo to configure, too little is left to justify a file that everyone has to set up first.

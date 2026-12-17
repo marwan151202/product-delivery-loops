@@ -1,0 +1,28 @@
+{
+  "name": "product-delivery",
+  "version": "0.4.0",
+  "description": "From requirements to pull request: write a product's BRD, PRD, Excel backlog and sprint files, take new requirements into them with an independent review loop, and deliver a whole epic test-first to an open pull request. The two loops orchestrate Matt Pocock's skills.",
+  "author": {
+    "name": "Marwan Tarek",
+    "url": "https://github.com/marwan151202"
+  },
+  "homepage": "https://github.com/marwan151202/product-delivery-loops",
+  "repository": "https://github.com/marwan151202/product-delivery-loops",
+  "license": "MIT",
+  "keywords": [
+    "requirements",
+    "brd",
+    "prd",
+    "backlog",
+    "sprint",
+    "product-management",
+    "epic",
+    "orchestration",
+    "spec",
+    "tickets",
+    "tdd",
+    "code-review",
+    "pull-request"
+  ],
+  "dependencies": ["mattpocock-skills@claude-plugins-official"]
+}

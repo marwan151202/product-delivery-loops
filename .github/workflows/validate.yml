@@ -32,16 +32,21 @@ jobs:
       - name: Check relative links and their anchors
         run: node scripts/check-links.mjs
 
-      - name: Check each version matches its changelog and SKILL.md
+      - name: Check the version matches the changelog and each loop's SKILL.md
+        run: node scripts/check-version.mjs
+
+      - name: Check the sheet script's bundle matches its source, and test it
+        working-directory: src/backlog-sheet
         run: |
-          node scripts/check-version.mjs deliver-epic
-          node scripts/check-version.mjs deliver-requirements
+          npm ci
+          npm run build
+          git diff --exit-code -- ../../plugins/product-delivery/skills/to-backlog-sheet/scripts
+          npm test
 
       - name: Install Claude Code
         run: npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
 
-      - name: Validate marketplace and plugins
+      - name: Validate marketplace and plugin
         run: |
           claude plugin validate . --strict
-          claude plugin validate plugins/deliver-epic --strict
-          claude plugin validate plugins/deliver-requirements --strict
+          claude plugin validate plugins/product-delivery --strict

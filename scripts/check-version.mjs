@@ -1,37 +1,22 @@
-// Checks that a plugin's version is the newest release in its changelog
-// and the version its SKILL.md states.
-// Usage: node scripts/check-version.mjs [plugin]        (prints the version)
-// The plugin defaults to deliver-epic.
+// Checks that the plugin's version is the newest release in CHANGELOG.md
+// and the version each loop's SKILL.md states.
+// Usage: node scripts/check-version.mjs        (prints the version)
 import { readFileSync } from "node:fs";
 
-const PLUGINS = {
-  "deliver-epic": { changelog: "CHANGELOG.md" },
-  "deliver-requirements": { changelog: "plugins/deliver-requirements/CHANGELOG.md" },
-};
+const PLUGIN = "plugins/product-delivery";
+const LOOPS = ["deliver-epic", "deliver-requirements"];
 
-const name = process.argv[2] ?? "deliver-epic";
-const config = PLUGINS[name];
-if (!config) {
-  console.error(`version: unknown plugin ${name}; known: ${Object.keys(PLUGINS).join(", ")}`);
-  process.exit(1);
-}
-
-const plugin = JSON.parse(readFileSync(`plugins/${name}/.claude-plugin/plugin.json`, "utf8"));
-const version = plugin.version;
+const { version } = JSON.parse(readFileSync(`${PLUGIN}/.claude-plugin/plugin.json`, "utf8"));
 const errors = [];
 
-const changelog = readFileSync(config.changelog, "utf8");
-const released = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)].map((m) => m[1]);
-if (released[0] !== version) {
-  errors.push(`${config.changelog}'s newest release is ${released[0] ?? "missing"}, plugin.json says ${version}`);
-}
-if (!new RegExp(`^\\[${version.replace(/\./g, "\\.")}\\]: `, "m").test(changelog)) {
-  errors.push(`${config.changelog} has no link for [${version}]`);
-}
+const changelog = readFileSync("CHANGELOG.md", "utf8");
+const newest = /^## \[(\d+\.\d+\.\d+)\]/m.exec(changelog)?.[1];
+if (newest !== version) errors.push(`CHANGELOG.md's newest release is ${newest ?? "missing"}, plugin.json says ${version}`);
+if (!changelog.split("\n").some((l) => l.startsWith(`[${version}]: `))) errors.push(`CHANGELOG.md has no link for [${version}]`);
 
-const skill = readFileSync(`plugins/${name}/skills/${name}/SKILL.md`, "utf8");
-if (!skill.includes(`\`${name}\` ${version}`)) {
-  errors.push(`${name}'s SKILL.md does not state version ${version}`);
+for (const loop of LOOPS) {
+  const skill = readFileSync(`${PLUGIN}/skills/${loop}/SKILL.md`, "utf8");
+  if (!skill.includes(`This is \`${loop}\` from \`product-delivery\` ${version}.`)) errors.push(`${loop}'s SKILL.md does not state version ${version}`);
 }
 
 if (errors.length) {
