@@ -5,7 +5,7 @@ name: Evals
 on:
   workflow_dispatch:
   push:
-    tags: ["v*", "deliver-requirements-v*"]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -26,45 +26,28 @@ jobs:
       - name: Install the sandbox that evals need for Bash
         run: sudo apt-get update && sudo apt-get install -y bubblewrap socat
 
-      - name: Install Claude Code and Matt Pocock's skills
+      - name: Install Claude Code
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           test -n "$ANTHROPIC_API_KEY" || { echo "Set the ANTHROPIC_API_KEY repository secret to run evals."; exit 1; }
           npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
-          claude plugin install mattpocock-skills@claude-plugins-official
 
-      # A deliver-epic tag runs deliver-epic's suite, a deliver-requirements tag
-      # runs that plugin's suite, and a manual start runs both.
-      - name: Run the deliver-epic eval suite
-        if: ${{ !startsWith(github.ref_name, 'deliver-requirements-v') }}
+      - name: Run the eval suite
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          claude plugin eval plugins/deliver-epic \
-            --trust-plugin --scaffold \
-            --allow-tools "Bash(git *)" \
+          node scripts/eval.mjs \
+            --scaffold \
+            --allow-tools Write Edit "Bash(git *)" "Bash(ls *)" "Bash(grep *)" "Bash(find *)" "Bash(mkdir *)" "Bash(cp *)" "Bash(mv *)" "Bash(node *)" "Bash(claude --version)" \
             --runs 3 --threshold 0.8 \
-            --max-cost-usd 15 \
+            --max-cost-usd 25 \
             --no-publish \
-            --json eval-results-epic.json
-
-      - name: Run the deliver-requirements eval suite
-        if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref_name, 'deliver-requirements-v') }}
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          claude plugin eval plugins/deliver-requirements \
-            --trust-plugin --scaffold \
-            --allow-tools "Bash(ls *)" "Bash(grep *)" "Bash(find *)" "Bash(claude --version)" \
-            --runs 3 --threshold 0.8 \
-            --max-cost-usd 10 \
-            --no-publish \
-            --json eval-results-requirements.json
+            --json eval-results.json
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: eval-results
-          path: eval-results-*.json
+          path: eval-results.json
           if-no-files-found: ignore

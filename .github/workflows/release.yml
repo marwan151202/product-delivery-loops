@@ -21,26 +21,20 @@ jobs:
         with:
           node-version: 22
 
-      - name: Tag and release each plugin whose version has no tag yet
+      - name: Tag and release the version if it has no tag yet
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # deliver-epic keeps its v<version> tags; other plugins are tagged <plugin>-v<version>.
-          release() {
-            plugin="$1"; prefix="$2"; changelog="$3"
-            version="$(node scripts/check-version.mjs "${plugin}")"
-            tag="${prefix}${version}"
-            if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
-              echo "${tag} exists: nothing to release."
-              return 0
-            fi
-            awk -v v="${version}" '
-              $0 ~ "^## \\[" v "\\]" { on = 1; next }
-              on && /^## \[/ { exit }
-              on && /^\[[^]]+\]: / { exit }
-              on { print }
-            ' "${changelog}" > "notes-${plugin}.md"
-            gh release create "${tag}" --target "${GITHUB_SHA}" --title "${plugin} ${tag}" --notes-file "notes-${plugin}.md"
-          }
-          release deliver-epic v CHANGELOG.md
-          release deliver-requirements deliver-requirements-v plugins/deliver-requirements/CHANGELOG.md
+          version="$(node scripts/check-version.mjs)"
+          tag="v${version}"
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            echo "${tag} exists: nothing to release."
+            exit 0
+          fi
+          awk -v v="${version}" '
+            $0 ~ "^## \\[" v "\\]" { on = 1; next }
+            on && /^## / { exit }
+            on && /^\[[^]]+\]: / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          gh release create "${tag}" --target "${GITHUB_SHA}" --title "product-delivery ${tag}" --notes-file notes.md

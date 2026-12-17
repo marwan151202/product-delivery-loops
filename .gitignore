@@ -1,3 +1,4 @@
+node_modules/
 # Written by `claude plugin eval` runs
-plugins/deliver-epic/evals/results/
-eval-results.json
+plugins/product-delivery/evals/results/
+eval-results*.json

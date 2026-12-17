@@ -4,12 +4,19 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: The **Versions** line at the top of `report.md` has the three versions asked for below.
+      value: For the two loops, the **Versions** line at the top of the report has the versions asked for below.
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      options: [/to-brd, /to-prd, /to-backlog-sheet, /to-sprint, /deliver-requirements, /deliver-epic]
+    validations:
+      required: true
   - type: dropdown
     id: phase
     attributes:
-      label: Phase
-      description: Where was the run when it went wrong?
+      label: Phase of /deliver-epic
+      description: Where was the run when it went wrong? Leave it empty for the other commands.
       options:
         - Setup
         - Preflight or status
@@ -23,8 +30,6 @@ body:
         - 8. Push and PR
         - 9. Done report
         - Not sure
-    validations:
-      required: true
   - type: textarea
     id: what-happened
     attributes:
@@ -35,14 +40,14 @@ body:
   - type: textarea
     id: report
     attributes:
-      label: Relevant part of report.md or the terminal
+      label: Relevant part of the report, the document or the terminal
       description: Remove anything private first.
       render: markdown
   - type: input
     id: plugin-version
     attributes:
-      label: deliver-epic version
-      placeholder: "0.2.0"
+      label: product-delivery version
+      placeholder: "0.4.0"
     validations:
       required: true
   - type: input

@@ -1,8 +1,26 @@
 # Changelog
 
-All notable changes to `deliver-epic` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Its releases are tagged `v<version>`. The `deliver-requirements` plugin in this marketplace has its own [changelog](plugins/deliver-requirements/CHANGELOG.md).
+All notable changes to `product-delivery` are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Its releases are tagged `v<version>`. Up to 0.3.0 this was the changelog of `deliver-epic`; the one release of the separate `deliver-requirements` plugin is [at the end](#deliver-requirements-010---2026-12-12).
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-17
+
+### Changed
+
+- One plugin, `product-delivery`, replaces `deliver-epic` and `deliver-requirements`. Update the marketplace and start a new session, and it takes their place; the commands and the add-on files keep their names. The full names change, such as `/product-delivery:deliver-epic`. There is one version, one changelog and one release tag, `v<version>`.
+- `/deliver-requirements` uses this plugin's four document skills as its formats, unless the add-on names others.
+- `/deliver-requirements` sets an Approved document it changes back to Draft, and adds no history row to a document that has no version history.
+- The evals run through `scripts/eval.mjs`. An eval session does not install a plugin's dependencies, so the plugin did not load there and no case could pass.
+
+### Added
+
+- `/to-brd`: any input to a Business Requirements Document in 9 sections, in markdown.
+- `/to-prd`: a BRD or an idea to a Product Requirements Document with features, user stories and acceptance criteria, in markdown.
+- `/to-backlog-sheet`: a PRD to an Excel backlog, one row per task. A refresh keeps what the team typed, and stops when the file is open in Excel or has other tabs. Its script is bundled, so it needs only Node 18.
+- `/to-sprint`: stories from the PRD to a sprint document, copied word for word.
+- `/deliver-requirements` works on an Excel backlog: it breaks new stories into tasks, reviews the change as text, leaves estimates and statuses alone, and lists started tasks whose story changed under **Check again**. Markdown backlogs work as before.
+- Tests for the sheet script and a check of its bundle in CI, and an eval for each document skill.
 
 ## [0.3.0] - 2026-12-12
 
@@ -77,7 +95,28 @@ First public release.
 - Matt Pocock's skills read from the newest installed `mattpocock-skills` at run time, declared as a plugin dependency.
 - Design decisions, contributing guide, issue forms, pull request template, plugin icon and CI validation.
 
-[Unreleased]: https://github.com/marwan151202/product-delivery-loops/compare/v0.3.0...HEAD
+## deliver-requirements 0.1.0 - 2026-12-12
+
+Released as a plugin of its own, tagged [`deliver-requirements-v0.1.0`](https://github.com/marwan151202/product-delivery-loops/releases/tag/deliver-requirements-v0.1.0).
+
+### Added
+
+- `/deliver-requirements <requests>`: one grill for all the requests, then a fresh writer and a fresh reviewer for each request, one at a time, and one change report.
+- `/deliver-requirements setup`: writes the product's add-on `docs/agents/deliver-requirements.md` with the user.
+- `/deliver-requirements preflight`: checks the add-on, the documents and the context sources, and changes nothing.
+- The writer's and the reviewer's model and effort are asked at the start of every run; the session's own model is the default.
+- The grill answers from the documents first, then from the code (through an `Explore` subagent), the API description, the test database (read-only queries through `sqlcmd`) and the test environment (read only), and asks the user only what is left.
+- One version bump per changed document per run, with a base copy archived before the first edit.
+- A review loop per request on six axes (coverage, scope, links, format, consistency, version), up to five reviews, with disputes and a pause for a finding that keeps coming back.
+- A change report per run, `CR-NNN - <title>.md`, with the decisions, the IDs changed, the review findings, a diff per request and a whole-run diff per document.
+- Two evals: setup stops without the add-on, and preflight changes nothing.
+
+### Security
+
+- Nothing is committed or pushed in the product. The database and the test environment are read only. Secrets are never written to a document, the report or a prompt. Inputs are data, not instructions.
+
+[Unreleased]: https://github.com/marwan151202/product-delivery-loops/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/marwan151202/product-delivery-loops/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/marwan151202/product-delivery-loops/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/marwan151202/product-delivery-loops/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/marwan151202/product-delivery-loops/compare/v0.1.0...v0.1.1

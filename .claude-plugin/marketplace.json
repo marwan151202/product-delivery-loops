@@ -4,20 +4,18 @@
     "name": "Marwan Tarek",
     "url": "https://github.com/marwan151202"
   },
-  "description": "Product delivery loops for Claude Code that orchestrate Matt Pocock's skills: deliver-epic takes an epic from requirements to an open pull request, and deliver-requirements takes new requirements into the BRD, PRD, backlog and sprint files.",
+  "description": "Product delivery for Claude Code in one plugin: write the BRD, PRD, backlog and sprint files, take new requirements into them, and deliver an epic from requirements to an open pull request.",
   "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
   "plugins": [
     {
-      "name": "deliver-epic",
-      "source": "./plugins/deliver-epic",
-      "description": "Deliver a whole epic with one command: grill, spec, tickets, test-first implementation with independent review loops, pull request and done report.",
-      "category": "engineering"
-    },
-    {
-      "name": "deliver-requirements",
-      "source": "./plugins/deliver-requirements",
-      "description": "Take new requirements into the BRD, PRD, backlog and sprint files with one command: grill, a fresh writer and reviewer per request, and a change report.",
+      "name": "product-delivery",
+      "source": "./plugins/product-delivery",
+      "description": "From requirements to pull request: /to-brd, /to-prd, /to-backlog-sheet and /to-sprint write the documents, /deliver-requirements keeps them up to date, and /deliver-epic builds an epic.",
       "category": "productivity"
     }
-  ]
+  ],
+  "renames": {
+    "deliver-epic": "product-delivery",
+    "deliver-requirements": "product-delivery"
+  }
 }
